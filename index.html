@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ganesamoorthi R | AWS & Azure DevOps Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;600&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+--nb:#00d4ff;      /* neon blue */
+--ng:#00ff88;      /* neon green */
+--no:#ff6b35;      /* orange accent */
+
+--bg:#020617;      /* main background (dark navy) */
+--cb:rgba(10,20,40,.85);
+
+--grid:rgba(0,212,255,.08);
+
+--tp:#ffffff;      /* primary text */
+--td:#94a3b8;      /* secondary text */
+
+--aw:#ff9900;
+--az:#0078d4;
+--dk:#2496ed;
+--k8:#326ce5;
+}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--tp);font-family:'Rajdhani',sans-serif;overflow-x:hidden;cursor:none;}
+#cursor{position:fixed;width:20px;height:20px;border:2px solid var(--nb);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s,border-color .3s;mix-blend-mode:screen;}
+#cursor-dot{position:fixed;width:6px;height:6px;background:var(--ng);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+#cursor.hov{transform:translate(-50%,-50%) scale(2);border-color:var(--ng);}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.go{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,212,255,.03)1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.03)1px,transparent 1px);background-size:80px 80px;pointer-events:none;}
+.sl{position:fixed;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.05)2px,rgba(0,0,0,.05)4px);}nav{
+position:fixed;
+top:0;
+width:100%;
+z-index:1000;
+padding:14px 50px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:rgba(15,23,42,.9);
+backdrop-filter:blur(20px);
+border-bottom:1px solid rgba(0,212,255,.2);
+}
+.nl{font-family:'Orbitron',monospace;font-size:1rem;font-weight:900;color:var(--nb);letter-spacing:3px;text-shadow:0 0 20px var(--nb);}
+.nl span{color:var(--ng);}
+nav ul{list-style:none;display:flex;gap:24px;}
+nav ul li a{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--td);text-decoration:none;letter-spacing:2px;text-transform:uppercase;transition:color .3s;}
+nav ul li a:hover{color:var(--nb);}
+.ns{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--ng);}
+.sd{width:8px;height:8px;border-radius:50%;background:var(--ng);box-shadow:0 0 10px var(--ng);animation:pd 2s infinite;}
+@keyframes pd{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+
+/* HERO */
+#hero{position:relative;z-index:1;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.hi{display:flex;align-items:center;gap:55px;max-width:1100px;padding:0 40px;animation:fup 1s ease-out;}
+@keyframes fup{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+.hl{display:flex;flex-direction:column;align-items:flex-start;}
+.pr{position:relative;width:190px;height:190px;flex-shrink:0;}
+.pr::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(var(--nb),var(--ng),var(--no),var(--nb));animation:sr 4s linear infinite;z-index:0;}
+@keyframes sr{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.piw{position:relative;z-index:1;width:190px;height:190px;border-radius:50%;overflow:hidden;border:3px solid var(--bg);background:rgba(0,20,40,.9);}
+.piw img{width:100%;height:100%;object-fit:cover;object-position:top center;}
+.piw .fb{display:flex;align-items:center;justify-content:center;height:100%;font-size:4rem;}
+.pb{position:absolute;bottom:6px;right:6px;z-index:2;background:rgba(2,8,16,.95);border:1px solid var(--ng);border-radius:20px;padding:4px 10px;font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--ng);display:flex;align-items:center;gap:5px;}
+.hb{display:inline-flex;align-items:center;gap:10px;background:rgba(0,212,255,.1);border:1px solid var(--bg);padding:7px 18px;border-radius:50px;font-family:'JetBrains Mono',monospace;font-size:.67rem;color:var(--nb);letter-spacing:2px;margin-bottom:16px;backdrop-filter:blur(10px);}
+.hn{font-family:'Orbitron',monospace;font-size:clamp(1.5rem,3.2vw,2.6rem);font-weight:900;line-height:1.1;background:linear-gradient(135deg,#fff 0%,var(--nb) 50%,var(--ng) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px;}
+.ht{font-size:.95rem;font-weight:300;color:var(--td);letter-spacing:3px;text-transform:uppercase;margin-bottom:14px;font-family:'JetBrains Mono',monospace;}
+.ht span{color:var(--no);}
+.tc{font-family:'JetBrains Mono',monospace;font-size:.86rem;color:var(--ng);margin-bottom:26px;min-height:22px;}
+.ty::after{content:'|';animation:bl .7s step-end infinite;color:var(--nb);}
+@keyframes bl{50%{opacity:0}}
+.hs{display:flex;gap:28px;margin-bottom:28px;}
+.si{text-align:center;}
+.sn{font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:900;color:var(--nb);text-shadow:0 0 20px rgba(0,212,255,.5);display:block;}
+.sl2{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--td);text-transform:uppercase;letter-spacing:2px;}
+.hc{display:flex;gap:14px;}
+.bp{padding:11px 26px;background:transparent;border:1px solid var(--nb);color:var(--nb);font-family:'Orbitron',monospace;font-size:.68rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;text-decoration:none;position:relative;overflow:hidden;transition:all .3s;cursor:none;clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px)100%,0% 100%);}
+.bp::before{content:'';position:absolute;inset:0;background:var(--nb);transform:translateX(-100%);transition:transform .3s;z-index:-1;}
+.bp:hover::before{transform:translateX(0);}
+.bp:hover{color:var(--bg);box-shadow:0 0 30px rgba(0,212,255,.4);}
+.bs{padding:11px 26px;background:rgba(0,255,136,.1);border:1px solid var(--ng);color:var(--ng);font-family:'Orbitron',monospace;font-size:.68rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;text-decoration:none;cursor:none;transition:all .3s;clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px)100%,0% 100%);}
+.bs:hover{background:var(--ng);color:var(--bg);box-shadow:0 0 30px rgba(0,255,136,.4);}
+.sci{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--td);letter-spacing:3px;}
+.scl{width:1px;height:50px;background:linear-gradient(to bottom,var(--nb),transparent);animation:sa 2s ease-in-out infinite;}
+@keyframes sa{0%,100%{opacity:0;transform:scaleY(0);transform-origin:top}50%{opacity:1;transform:scaleY(1)}}
+.cd{position:absolute;width:40px;height:40px;pointer-events:none;}
+.cd.tl{top:20px;left:20px;border-top:1px solid var(--nb);border-left:1px solid var(--nb);}
+.cd.tr{top:20px;right:20px;border-top:1px solid var(--nb);border-right:1px solid var(--nb);}
+.cd.bl{bottom:20px;left:20px;border-bottom:1px solid var(--nb);border-left:1px solid var(--nb);}
+.cd.br{bottom:20px;right:20px;border-bottom:1px solid var(--nb);border-right:1px solid var(--nb);}
+
+/* PIPELINE */
+.pls{position:relative;z-index:1;padding:50px 40px;background:rgba(0,212,255,.02);border-top:1px solid var(--bg);border-bottom:1px solid var(--bg);overflow:hidden;}
+.plt{text-align:center;margin-bottom:35px;font-family:'Orbitron',monospace;font-size:.75rem;color:var(--nb);letter-spacing:5px;text-transform:uppercase;}
+.person-wrap{display:flex;flex-direction:column;align-items:center;padding-bottom:15px;}
+.pl-lbl{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--ng);letter-spacing:2px;margin-top:8px;}
+.pl-sub{font-family:'JetBrains Mono',monospace;font-size:.57rem;color:var(--td);margin-top:3px;}
+.pf{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;overflow-x:auto;padding:10px 0;gap:0;}
+.pst{flex-shrink:0;background:var(--cb);border:1px solid var(--bg);padding:15px 18px;border-radius:8px;text-align:center;min-width:95px;transition:all .3s;cursor:default;}
+.pst:hover{border-color:var(--nb);box-shadow:0 0 20px rgba(0,212,255,.2);transform:translateY(-4px);}
+.pst.act{border-color:var(--ng);box-shadow:0 0 18px rgba(0,255,136,.3);animation:spu 2s infinite;}
+@keyframes spu{0%,100%{box-shadow:0 0 18px rgba(0,255,136,.3)}50%{box-shadow:0 0 35px rgba(0,255,136,.6)}}
+.sic{font-size:1.4rem;margin-bottom:5px;display:block;}
+.snm{font-family:'JetBrains Mono',monospace;font-size:.58rem;font-weight:600;color:var(--tp);letter-spacing:1px;text-transform:uppercase;}
+.stl{font-size:.55rem;color:var(--td);font-family:'JetBrains Mono',monospace;margin-top:2px;}
+.pa{position:relative;flex-shrink:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;}
+.pkt{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--ng);box-shadow:0 0 9px var(--ng);top:50%;transform:translateY(-50%);animation:pkf 3s linear infinite;pointer-events:none;}
+@keyframes pkf{0%{left:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:100%;opacity:0}}
+
+/* SECTIONS */
+section{position:relative;z-index:1;padding:85px 60px;max-width:1300px;margin:0 auto;}
+.sh{margin-bottom:55px;display:flex;align-items:center;gap:20px;}
+.snum{font-family:'Orbitron',monospace;font-size:.68rem;color:var(--nb);letter-spacing:3px;}
+.sline{flex:1;height:1px;background:linear-gradient(to right,var(--bg),transparent);}
+.stitle{font-family:'Orbitron',monospace;font-size:1.7rem;font-weight:900;color:var(--tp);letter-spacing:3px;}
+.stitle span{color:var(--nb);}
+
+/* SKILLS */
+.sku{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;}
+.skc{background:var(--cb);border:1px solid var(--bg);border-radius:12px;padding:24px;position:relative;overflow:hidden;transition:all .4s;backdrop-filter:blur(10px);}
+.skc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,transparent,var(--ca,var(--nb)),transparent);}
+.skc:hover{border-color:var(--ca,var(--nb));box-shadow:0 20px 40px rgba(0,0,0,.5),0 0 25px rgba(0,212,255,.08);transform:translateY(-5px);}
+.sch{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.scat{font-family:'Orbitron',monospace;font-size:.72rem;font-weight:700;letter-spacing:2px;}
+.tags{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 9px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--td);transition:all .2s;}
+.tag:hover{background:rgba(0,212,255,.15);color:var(--nb);border-color:var(--nb);}
+
+/* TIMELINE */
+.tl{position:relative;padding-left:40px;}
+.tl::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,var(--nb),var(--ng),transparent);}
+.tli{position:relative;margin-bottom:52px;padding-left:38px;}
+.tld{position:absolute;left:-47px;top:5px;width:15px;height:15px;border:2px solid var(--nb);border-radius:50%;background:var(--bg);}
+.tld::before{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--nb);animation:dp 2s ease-in-out infinite;}
+@keyframes dp{0%,100%{opacity:1}50%{opacity:.3}}
+.tli:first-child .tld{border-color:var(--ng);}
+.tli:first-child .tld::before{background:var(--ng);}
+.tper{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--no);letter-spacing:2px;margin-bottom:5px;}
+.tro{font-family:'Orbitron',monospace;font-size:.95rem;font-weight:700;color:var(--tp);margin-bottom:4px;}
+.tco{font-size:.82rem;color:var(--nb);margin-bottom:14px;font-family:'JetBrains Mono',monospace;}
+.tach{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.tach li{display:flex;gap:11px;align-items:flex-start;font-size:.86rem;color:var(--td);line-height:1.5;}
+.tach li::before{content:'▸';color:var(--ng);flex-shrink:0;margin-top:1px;}
+
+/* PROJECT TABS */
+.ptabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:32px;}
+.ptab{padding:6px 18px;background:transparent;border:1px solid var(--bg);color:var(--td);font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:2px;text-transform:uppercase;cursor:none;border-radius:4px;transition:all .3s;}
+.ptab:hover,.ptab.act{border-color:var(--nb);color:var(--nb);background:rgba(0,212,255,.08);}
+
+/* HERO PROJECT CARD */
+.phc{display:flex;gap:32px;align-items:flex-start;background:var(--cb);border:1px solid var(--bg);border-radius:16px;padding:32px;margin-bottom:10px;position:relative;overflow:hidden;backdrop-filter:blur(10px);transition:all .4s;}
+.phc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--nb),var(--ng),var(--no));}
+.phc:hover{border-color:rgba(0,212,255,.5);box-shadow:0 25px 55px rgba(0,0,0,.6),0 0 45px rgba(0,212,255,.07);transform:translateY(-4px);}
+.phl{flex:1;min-width:250px;}
+.phr{flex:1;min-width:290px;display:flex;align-items:center;justify-content:center;}
+.ahi{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px;padding:14px;background:rgba(0,0,0,.3);border:1px solid rgba(0,212,255,.1);border-radius:8px;}
+.ast{text-align:center;flex:1;}
+.asn{display:block;font-family:'Orbitron',monospace;font-size:1rem;font-weight:900;color:var(--nb);text-shadow:0 0 12px rgba(0,212,255,.4);}
+.asl{font-family:'JetBrains Mono',monospace;font-size:.57rem;color:var(--td);text-transform:uppercase;letter-spacing:1px;}
+.asvg{width:100%;max-height:480px;filter:drop-shadow(0 0 16px rgba(0,212,255,.1));border-radius:8px;background:rgba(0,5,15,.6);border:1px solid rgba(0,212,255,.1);padding:8px;}
+
+/* STANDARD PROJECT CARDS */
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:22px;}
+.pc{background:var(--cb);border:1px solid var(--bg);border-radius:12px;padding:26px;position:relative;overflow:hidden;transition:all .4s;backdrop-filter:blur(10px);cursor:none;}
+.pc:hover{border-color:var(--nb);box-shadow:0 22px 45px rgba(0,0,0,.6),0 0 35px rgba(0,212,255,.09);transform:translateY(-7px);}
+.pct{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+.pnum{font-family:'Orbitron',monospace;font-size:.6rem;color:var(--td);letter-spacing:3px;}
+.pbg{padding:3px 9px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:.57rem;font-weight:600;letter-spacing:1px;}
+.db{background:rgba(0,255,136,.1);color:var(--ng);border:1px solid rgba(0,255,136,.25);}
+.ab{background:rgba(255,153,0,.12);color:var(--aw);border:1px solid rgba(255,153,0,.3);}
+.zb{background:rgba(0,120,212,.12);color:var(--az);border:1px solid rgba(0,120,212,.3);}
+.kb{background:rgba(50,108,229,.12);color:var(--k8);border:1px solid rgba(50,108,229,.3);}
+.pname{font-family:'Orbitron',monospace;font-size:.88rem;font-weight:700;color:var(--tp);margin-bottom:11px;line-height:1.3;}
+.pdesc{font-size:.83rem;color:var(--td);line-height:1.65;margin-bottom:16px;}
+.ptech{display:flex;flex-wrap:wrap;gap:6px;}
+.tb{padding:3px 8px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:.57rem;font-weight:600;letter-spacing:1px;}
+.taw{background:rgba(255,153,0,.15);color:var(--aw);border:1px solid rgba(255,153,0,.3);}
+.taz{background:rgba(0,120,212,.15);color:var(--az);border:1px solid rgba(0,120,212,.3);}
+.tdk{background:rgba(36,150,237,.15);color:var(--dk);border:1px solid rgba(36,150,237,.3);}
+.ttf{background:rgba(124,77,255,.15);color:#7c4dff;border:1px solid rgba(124,77,255,.3);}
+.tk8{background:rgba(50,108,229,.15);color:var(--k8);border:1px solid rgba(50,108,229,.3);}
+.tj{background:rgba(209,59,47,.15);color:#d13b2f;border:1px solid rgba(209,59,47,.3);}
+.tn{background:rgba(0,255,136,.1);color:var(--ng);border:1px solid rgba(0,255,136,.25);}
+
+/* CONTACT */
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;}
+.ci{display:flex;flex-direction:column;gap:16px;}
+.citem{display:flex;align-items:center;gap:16px;padding:16px 20px;background:var(--cb);border:1px solid var(--bg);border-radius:8px;transition:all .3s;text-decoration:none;color:inherit;}
+.citem:hover{border-color:var(--nb);transform:translateX(8px);box-shadow:0 0 18px rgba(0,212,255,.1);}
+.cicn{font-size:1.1rem;}
+.clbl{font-size:.66rem;color:var(--td);font-family:'JetBrains Mono',monospace;letter-spacing:1px;}
+.cval{font-size:.86rem;color:var(--tp);}
+.tc2{background:rgba(0,5,15,.9);border:1px solid var(--bg);border-radius:12px;overflow:hidden;}
+.tbar{padding:11px 18px;background:rgba(0,212,255,.05);border-bottom:1px solid var(--bg);display:flex;gap:8px;align-items:center;}
+.tdot{width:10px;height:10px;border-radius:50%;}
+.tdot.r{background:#ff5f57;}.tdot.y{background:#febc2e;}.tdot.g{background:#28c840;}
+.ttitle{margin-left:8px;font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--td);}
+.tbody{padding:20px;font-family:'JetBrains Mono',monospace;font-size:.7rem;line-height:1.9;min-height:240px;}
+.tline{display:flex;gap:8px;}
+.tprompt{color:var(--ng);}
+.tcmd{color:var(--nb);}
+.tout{color:var(--td);padding-left:16px;}
+.tsuc{color:var(--ng);}
+
+.resume-btn{
+display:inline-block;
+padding:14px 35px;
+font-family:'Orbitron',monospace;
+font-size:.75rem;
+letter-spacing:2px;
+text-transform:uppercase;
+text-decoration:none;
+color:var(--bg);
+background:linear-gradient(135deg,var(--nb),var(--ng));
+border-radius:8px;
+transition:all .3s;
+box-shadow:0 0 20px rgba(0,212,255,.4);
+}
+
+.resume-btn:hover{
+transform:translateY(-4px);
+box-shadow:0 0 30px rgba(0,255,136,.6);
+}
+
+/* CHATBOT */
+#cbot-btn{position:fixed;bottom:28px;right:28px;z-index:2000;width:54px;height:54px;background:linear-gradient(135deg,var(--nb),var(--ng));border-radius:50%;border:none;cursor:none;display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 0 25px rgba(0,212,255,.5);animation:bb 3s ease-in-out infinite;transition:transform .2s;}
+#cbot-btn:hover{transform:scale(1.1);}
+@keyframes bb{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#cbot-win{position:fixed;bottom:96px;right:28px;z-index:2000;width:330px;background:rgba(2,8,20,.97);border:1px solid var(--nb);border-radius:16px;overflow:hidden;display:none;flex-direction:column;box-shadow:0 20px 55px rgba(0,0,0,.8),0 0 35px rgba(0,212,255,.15);backdrop-filter:blur(20px);}
+#cbot-win.open{display:flex;}
+.chdr{padding:14px 18px;background:linear-gradient(135deg,rgba(0,212,255,.15),rgba(0,255,136,.08));border-bottom:1px solid var(--bg);display:flex;align-items:center;gap:10px;}
+.cav{width:34px;height:34px;background:linear-gradient(135deg,var(--nb),var(--ng));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;animation:pd 2s infinite;}
+.cnam{font-family:'Orbitron',monospace;font-size:.78rem;color:var(--tp);font-weight:700;}
+.cst{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--ng);}
+.ccl{margin-left:auto;background:none;border:none;color:var(--td);font-size:1rem;cursor:none;transition:color .2s;}
+.ccl:hover{color:var(--no);}
+.cmsg{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;max-height:300px;}
+.cmsg::-webkit-scrollbar{width:3px;}
+.cmsg::-webkit-scrollbar-thumb{background:var(--bg);border-radius:2px;}
+.msg{display:flex;gap:7px;align-items:flex-end;}
+.msg.bot{flex-direction:row;}
+.msg.user{flex-direction:row-reverse;}
+.mbb{max-width:82%;padding:9px 13px;border-radius:12px;font-family:'Rajdhani',sans-serif;font-size:.86rem;line-height:1.4;}
+.msg.bot .mbb{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);color:var(--tp);border-bottom-left-radius:3px;}
+.msg.user .mbb{background:rgba(0,255,136,.12);border:1px solid rgba(0,255,136,.25);color:var(--tp);border-bottom-right-radius:3px;}
+.cqk{display:flex;flex-wrap:wrap;gap:5px;padding:7px 14px;}
+.qb{padding:4px 11px;background:rgba(0,212,255,.07);border:1px solid var(--bg);border-radius:20px;font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--nb);cursor:none;transition:all .2s;}
+.qb:hover{background:rgba(0,212,255,.18);border-color:var(--nb);}
+.cinr{display:flex;gap:7px;padding:10px 13px;border-top:1px solid var(--bg);}
+#cinput{flex:1;background:rgba(0,212,255,.05);border:1px solid var(--bg);border-radius:8px;padding:8px 11px;color:var(--tp);font-family:'JetBrains Mono',monospace;font-size:.7rem;outline:none;transition:border-color .2s;}
+#cinput:focus{border-color:var(--nb);}
+#csend{background:var(--nb);border:none;border-radius:8px;padding:8px 13px;color:var(--bg);font-size:.88rem;cursor:none;transition:all .2s;}
+#csend:hover{background:var(--ng);box-shadow:0 0 14px rgba(0,255,136,.4);}
+.ti{display:flex;gap:4px;padding:9px 13px;}
+.ti span{width:6px;height:6px;border-radius:50%;background:var(--nb);animation:td2 1.2s infinite;}
+.ti span:nth-child(2){animation-delay:.2s;}
+.ti span:nth-child(3){animation-delay:.4s;}
+@keyframes td2{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-7px);opacity:1}}
+
+/* FOOTER */
+footer{position:relative;z-index:1;padding:32px 60px;border-top:1px solid var(--bg);display:flex;justify-content:space-between;align-items:center;background:rgba(2,8,16,.8);backdrop-filter:blur(10px);}
+.ft{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--td);}
+.ft span{color:var(--nb);}
+.sl3{display:flex;gap:14px;}
+.sl4{width:34px;height:34px;border:1px solid var(--bg);border-radius:6px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:.9rem;transition:all .3s;cursor:none;}
+.sl4:hover{border-color:var(--nb);box-shadow:0 0 14px rgba(0,212,255,.3);transform:translateY(-3px);}
+
+.fu{opacity:0;transform:translateY(28px);transition:all .8s ease;}
+.fu.vis{opacity:1;transform:translateY(0);}
+
+@media(max-width:900px){
+.hi{flex-direction:column;text-align:center;align-items:center;}
+.hl{align-items:center;}
+nav ul{display:none;}
+section{padding:65px 20px;}
+.cg{grid-template-columns:1fr;}
+.phc{flex-direction:column;}
+footer{flex-direction:column;gap:14px;}
+.pf{justify-content:flex-start;}
+#cbot-win{width:calc(100vw - 36px);right:18px;}
+}
+</style>
+</head>
+<body>
+<div id="cursor"></div><div id="cursor-dot"></div>
+<canvas id="bg-canvas"></canvas>
+<div class="go"></div><div class="sl"></div>
+
+<!-- NAV -->
+<nav>
+<div class="nl">G<span>R</span></div>
+<ul>
+<li><a href="#hero">Home</a></li>
+<li><a href="#pipeline">Pipeline</a></li>
+<li><a href="#skills">Skills</a></li>
+<li><a href="#experience">Experience</a></li>
+<li><a href="#projects">Projects</a></li>
+<li><a href="#contact">Contact</a></li>
+<li><a href="#resume">Resume</a></li>
+</ul>
+<div class="ns"><div class="sd"></div>Available for Hire</div>
+</nav>
+
+<!-- HERO -->
+<section id="hero" style="padding:0;max-width:100%;position:relative;">
+<div class="cd tl"></div><div class="cd tr"></div><div class="cd bl"></div><div class="cd br"></div>
+<div class="hi">
+<div class="hl">
+<div class="hb"><span>⚡</span><span>AWS SAA CERTIFIED · DEVOPS ENGINEER</span></div>
+<h1 class="hn">GANESAMOORTHI R</h1>
+<p class="ht">AWS <span>&</span> Azure DevOps Engineer</p>
+<div class="tc"><span class="ty" id="typed"></span></div>
+<div class="hs">
+<div class="si"><span class="sn" data-target="3">0</span><span class="sl2">Yrs Exp</span></div>
+<div class="si"><span class="sn" data-target="95">0</span><span class="sl2">% SLA</span></div>
+<div class="si"><span class="sn" data-target="40">0</span><span class="sl2">% Faster</span></div>
+<div class="si"><span class="sn" data-target="8">0</span><span class="sl2">Projects</span></div>
+</div>
+<div class="hc">
+<a href="#projects" class="bp">View Projects</a>
+<a href="#contact" class="bs">Hire Me</a>
+</div>
+</div>
+<!-- Profile Photo -->
+<div class="pr">
+<div class="piw" id="piw">
+<img src="ajay.jpg" alt="Ganesamoorthi R" onerror="this.style.display='none';document.getElementById('pifb').style.display='flex';">
+<div class="fb" id="pifb" style="display:none;">👨‍💻</div>
+</div>
+<div class="pb"><div class="sd"></div>Open to Work</div>
+</div>
+</div>
+<div class="sci"><span>SCROLL</span><div class="scl"></div></div>
+</section>
+
+<!-- PIPELINE + ANIMATED PERSON -->
+<div class="pls" id="pipeline">
+<p class="plt">// LIVE DEVSECOPS PIPELINE — ANIMATED REAL TIME SIMULATION</p>
+
+<div class="person-wrap">
+<!-- Animated DevOps Person at Desk -->
+<svg id="person-svg" width="230" height="195" viewBox="0 0 230 195" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 0 14px rgba(0,255,136,.35))">
+<!-- Desk -->
+<rect x="25" y="188" width="185" height="5" rx="2" fill="rgba(0,212,255,.2)" stroke="rgba(0,212,255,.35)" stroke-width="1"/>
+<!-- Monitor body -->
+<rect x="50" y="100" width="135" height="84" rx="6" fill="rgba(0,12,28,.95)" stroke="#00d4ff" stroke-width="1.5"/>
+<!-- Screen -->
+<rect x="58" y="108" width="119" height="64" rx="3" fill="#030f1e"/>
+<!-- Animated code lines on screen -->
+<rect x="63" y="114" width="65" height="2.5" rx="1" fill="#00d4ff" opacity=".65"><animate attributeName="width" values="65;95;45;70;65" dur="3s" repeatCount="indefinite"/></rect>
+<rect x="63" y="120" width="45" height="2.5" rx="1" fill="#00ff88" opacity=".5"><animate attributeName="width" values="45;22;68;35;45" dur="2.5s" repeatCount="indefinite"/></rect>
+<rect x="63" y="126" width="85" height="2.5" rx="1" fill="#ff6b35" opacity=".4"><animate attributeName="width" values="85;55;100;62;85" dur="3.5s" repeatCount="indefinite"/></rect>
+<rect x="63" y="132" width="52" height="2.5" rx="1" fill="#ff9900" opacity=".5"><animate attributeName="width" values="52;80;35;60;52" dur="2.2s" repeatCount="indefinite"/></rect>
+<rect x="63" y="138" width="72" height="2.5" rx="1" fill="#00d4ff" opacity=".35"><animate attributeName="width" values="72;42;95;55;72" dur="4s" repeatCount="indefinite"/></rect>
+<rect x="63" y="144" width="40" height="2.5" rx="1" fill="#00ff88" opacity=".5"><animate attributeName="width" values="40;68;28;50;40" dur="2.8s" repeatCount="indefinite"/></rect>
+<!-- Cursor blink -->
+<rect x="115" y="151" width="5" height="9" rx="1" fill="#00d4ff"><animate attributeName="opacity" values="1;0;1" dur=".75s" repeatCount="indefinite"/></rect>
+<!-- Monitor stand -->
+<rect x="107" y="184" width="21" height="6" rx="2" fill="rgba(0,212,255,.35)"/>
+<rect x="97" y="189" width="41" height="3" rx="1.5" fill="rgba(0,212,255,.25)"/>
+<!-- Keyboard -->
+<rect x="62" y="182" width="48" height="6" rx="2" fill="rgba(0,212,255,.18)" stroke="rgba(0,212,255,.35)" stroke-width=".7"/>
+<rect x="65" y="184" width="5" height="2.5" rx=".5" fill="rgba(0,212,255,.4)"/>
+<rect x="72" y="184" width="5" height="2.5" rx=".5" fill="rgba(0,212,255,.4)"/>
+<rect x="79" y="184" width="5" height="2.5" rx=".5" fill="rgba(0,212,255,.4)"/>
+<rect x="86" y="184" width="5" height="2.5" rx=".5" fill="rgba(0,212,255,.4)"/>
+<rect x="93" y="184" width="5" height="2.5" rx=".5" fill="rgba(0,212,255,.4)"/>
+<!-- Chair back -->
+<rect x="93" y="58" width="44" height="46" rx="8" fill="rgba(0,15,35,.85)" stroke="#00d4ff" stroke-width="1.1"/>
+<!-- Body torso -->
+<rect x="96" y="98" width="38" height="42" rx="6" fill="#0a2535" stroke="#00d4ff" stroke-width=".9"/>
+<line x1="115" y1="100" x2="115" y2="138" stroke="rgba(0,212,255,.28)" stroke-width=".7"/>
+<rect x="99" y="103" width="11" height="8" rx="2" fill="rgba(0,212,255,.18)"/>
+<!-- Head -->
+<circle cx="115" cy="76" r="18" fill="#153045" stroke="#00d4ff" stroke-width="1.2"/>
+<!-- Eyes -->
+<circle cx="109" cy="74" r="2.2" fill="#00d4ff" opacity=".75"/>
+<circle cx="121" cy="74" r="2.2" fill="#00d4ff" opacity=".75"/>
+<!-- Smile -->
+<path d="M108 81 Q115 86 122 81" stroke="#00ff88" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<!-- Hair -->
+<path d="M97 70 Q100 58 115 56 Q130 58 133 70" fill="#08202f" stroke="rgba(0,212,255,.35)" stroke-width=".7"/>
+<!-- Headphones -->
+<path d="M97 72 Q97 60 115 58 Q133 60 133 72" fill="none" stroke="#00d4ff" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="93" y="70" width="8" height="10" rx="3" fill="#00d4ff" opacity=".8"/>
+<rect x="129" y="70" width="8" height="10" rx="3" fill="#00d4ff" opacity=".8"/>
+<!-- Arms (typing animation) -->
+<g><line x1="97" y1="106" x2="80" y2="120" stroke="#0a2535" stroke-width="7" stroke-linecap="round"/><line x1="80" y1="120" x2="76" y2="132" stroke="#0a2535" stroke-width="6" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" values="0 97 106;-9 97 106;0 97 106;6 97 106;0 97 106" dur=".55s" repeatCount="indefinite"/></g>
+<g><line x1="133" y1="106" x2="150" y2="120" stroke="#0a2535" stroke-width="7" stroke-linecap="round"/><line x1="150" y1="120" x2="154" y2="132" stroke="#0a2535" stroke-width="6" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" values="0 133 106;9 133 106;0 133 106;-6 133 106;0 133 106" dur=".55s" begin=".27s" repeatCount="indefinite"/></g>
+<!-- Coffee cup -->
+<rect x="164" y="178" width="13" height="10" rx="2" fill="rgba(255,153,0,.3)" stroke="#ff9900" stroke-width="1"/>
+<path d="M177 181 Q181 181 181 184 Q181 187 177 187" fill="none" stroke="#ff9900" stroke-width="1"/>
+<rect x="165" y="178" width="11" height="3" rx="1" fill="rgba(255,107,53,.45)"/>
+<path d="M168 175 Q170 171 168 168" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.2" stroke-linecap="round"><animate attributeName="opacity" values="0;.5;0" dur="2s" repeatCount="indefinite"/></path>
+<path d="M173 174 Q175 170 173 167" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.2" stroke-linecap="round"><animate attributeName="opacity" values="0;.5;0" dur="2s" begin=".6s" repeatCount="indefinite"/></path>
+<!-- Sticky notes -->
+<rect x="22" y="106" width="17" height="17" rx="2" fill="rgba(255,153,0,.2)" stroke="rgba(255,153,0,.4)" stroke-width=".8"/>
+<line x1="25" y1="112" x2="36" y2="112" stroke="rgba(255,153,0,.5)" stroke-width=".8"/>
+<line x1="25" y1="116" x2="33" y2="116" stroke="rgba(255,153,0,.5)" stroke-width=".8"/>
+<rect x="22" y="128" width="17" height="17" rx="2" fill="rgba(0,255,136,.1)" stroke="rgba(0,255,136,.3)" stroke-width=".8"/>
+<line x1="25" y1="134" x2="36" y2="134" stroke="rgba(0,255,136,.4)" stroke-width=".8"/>
+<line x1="25" y1="138" x2="31" y2="138" stroke="rgba(0,255,136,.4)" stroke-width=".8"/>
+<!-- Floating code words -->
+<text x="158" y="96" font-size="8.5" fill="#00d4ff" font-family="JetBrains Mono" opacity="0"><animate attributeName="opacity" values="0;.8;0" dur="4s" repeatCount="indefinite"/>git push</text>
+<text x="8" y="90" font-size="8" fill="#00ff88" font-family="JetBrains Mono" opacity="0"><animate attributeName="opacity" values="0;.7;0" dur="5s" begin="1s" repeatCount="indefinite"/>terraform</text>
+<text x="158" y="65" font-size="8" fill="#ff6b35" font-family="JetBrains Mono" opacity="0"><animate attributeName="opacity" values="0;.7;0" dur="3.5s" begin="2s" repeatCount="indefinite"/>kubectl</text>
+<text x="3" y="66" font-size="8" fill="#ff9900" font-family="JetBrains Mono" opacity="0"><animate attributeName="opacity" values="0;.65;0" dur="4.5s" begin=".5s" repeatCount="indefinite"/>docker run</text>
+<text x="155" y="128" font-size="7.5" fill="#7c4dff" font-family="JetBrains Mono" opacity="0"><animate attributeName="opacity" values="0;.6;0" dur="3.8s" begin="1.8s" repeatCount="indefinite"/>helm deploy</text>
+</svg>
+<div class="pl-lbl">// GANESH IS DEPLOYING TO PRODUCTION...</div>
+<div class="pl-sub">GitHub → Jenkins → Docker → Trivy → ECR → EKS → Prometheus</div>
+</div>
+
+<!-- Pipeline Flow -->
+<div class="pf">
+<div class="pst"><span class="sic">📝</span><div class="snm">Code</div><div class="stl">GitHub</div></div>
+<div class="pa"><div class="pkt"></div></div>
+<div class="pst"><span class="sic">⚡</span><div class="snm">Trigger</div><div class="stl">Webhook</div></div>
+<div class="pa"><div class="pkt" style="animation-delay:.4s"></div></div>
+<div class="pst"><span class="sic">🔨</span><div class="snm">Build</div><div class="stl">Jenkins</div></div>
+<div class="pa"><div class="pkt" style="animation-delay:.8s"></div></div>
+<div class="pst"><span class="sic">🔍</span><div class="snm">SAST</div><div class="stl">SonarQube</div></div>
+<div class="pa"><div class="pkt" style="animation-delay:1.2s"></div></div>
+<div class="pst"><span class="sic">🐳</span><div class="snm">Image</div><div class="stl">Docker</div></div>
+<div class="pa"><div class="pkt" style="animation-delay:1.6s"></div></div>
+<div class="pst"><span class="sic">🛡️</span><div class="snm">Scan</div><div class="stl">Trivy</div></div>
+<div class="pa"><div class="pkt" style="animation-delay:2s"></div></div>
+<div class="pst"><span class="sic">📦</span><div class="snm">Push</div><div class="stl">ECR</div></div>
+<div class="pa"><div class="pkt" style="animation-delay:2.4s"></div></div>
+<div class="pst"><span class="sic">⚙️</span><div class="snm">IaC</div><div class="stl">Terraform</div></div>
+<div class="pa"><div class="pkt" style="animation-delay:2.8s"></div></div>
+<div class="pst act"><span class="sic">⎈</span><div class="snm">Deploy</div><div class="stl">K8s/EKS</div></div>
+<div class="pa"><div class="pkt" style="animation-delay:3.2s"></div></div>
+<div class="pst"><span class="sic">📊</span><div class="snm">Monitor</div><div class="stl">Prometheus</div></div>
+</div>
+</div>
+
+<!-- SKILLS -->
+<section id="skills">
+<div class="sh fu"><span class="snum">01</span><div class="sline"></div><h2 class="stitle">Tech <span>Arsenal</span></h2></div>
+<div class="sku">
+<div class="skc fu" style="--ca:#ff9900"><div class="sch"><span style="font-size:1.7rem">☁️</span><span class="scat" style="color:#ff9900">AWS Cloud</span></div><div class="tags"><span class="tag">EC2</span><span class="tag">S3</span><span class="tag">VPC</span><span class="tag">IAM</span><span class="tag">Route 53</span><span class="tag">CloudWatch</span><span class="tag">CloudFront</span><span class="tag">RDS</span><span class="tag">CloudFormation</span><span class="tag">ALB</span><span class="tag">ASG</span><span class="tag">ECR</span><span class="tag">EKS</span><span class="tag">SNS</span><span class="tag">ACM</span></div></div>
+<div class="skc fu" style="--ca:#0078d4"><div class="sch"><span style="font-size:1.7rem">🔷</span><span class="scat" style="color:#0078d4">Azure</span></div><div class="tags"><span class="tag">VNet</span><span class="tag">NSG</span><span class="tag">VM</span><span class="tag">Storage Account</span><span class="tag">App Services</span><span class="tag">CDN</span><span class="tag">Azure DevOps</span><span class="tag">ACR</span><span class="tag">AKS</span></div></div>
+<div class="skc fu" style="--ca:#00ff88"><div class="sch"><span style="font-size:1.7rem">⚡</span><span class="scat" style="color:#00ff88">DevOps</span></div><div class="tags"><span class="tag">CI/CD</span><span class="tag">Jenkins</span><span class="tag">Git/GitHub</span><span class="tag">Docker</span><span class="tag">Kubernetes</span><span class="tag">Terraform</span><span class="tag">Ansible</span><span class="tag">Helm</span><span class="tag">Shell Script</span><span class="tag">DevSecOps</span><span class="tag">Trivy</span><span class="tag">SonarQube</span></div></div>
+<div class="skc fu" style="--ca:#7c4dff"><div class="sch"><span style="font-size:1.7rem">🖥️</span><span class="scat" style="color:#7c4dff">Systems</span></div><div class="tags"><span class="tag">Linux</span><span class="tag">Windows Server</span><span class="tag">Active Directory</span><span class="tag">Networking</span><span class="tag">SCCM</span></div></div>
+<div class="skc fu" style="--ca:#ff6b35"><div class="sch"><span style="font-size:1.7rem">📊</span><span class="scat" style="color:#ff6b35">Monitoring</span></div><div class="tags"><span class="tag">Prometheus</span><span class="tag">Grafana</span><span class="tag">CloudWatch</span><span class="tag">ServiceNow</span><span class="tag">Jira</span><span class="tag">Manage Engine</span></div></div>
+<div class="skc fu" style="--ca:#00d4ff"><div class="sch"><span style="font-size:1.7rem">🏆</span><span class="scat">Certifications</span></div>
+<div style="display:flex;flex-direction:column;gap:10px;">
+<div style="display:flex;align-items:center;gap:10px;padding:9px;background:rgba(255,153,0,.05);border:1px solid rgba(255,153,0,.2);border-radius:7px;"><span style="font-size:1.6rem">🥇</span><div><div style="font-family:'Orbitron',monospace;font-size:.7rem;color:var(--tp)">AWS Solutions Architect</div><div style="font-family:'JetBrains Mono',monospace;font-size:.58rem;color:#ff9900">Amazon Web Services — Associate</div></div></div>
+<div style="display:flex;align-items:center;gap:10px;padding:9px;background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.2);border-radius:7px;"><span style="font-size:1.6rem">🎖️</span><div><div style="font-family:'Orbitron',monospace;font-size:.7rem;color:var(--tp)">Cloud & DevOps Certified</div><div style="font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--nb)">IIT Roorkee — IITR 2025-26</div></div></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+<div class="sh fu"><span class="snum">02</span><div class="sline"></div><h2 class="stitle">Work <span>History</span></h2></div>
+<div class="tl">
+<div class="tli fu">
+<div class="tld"></div>
+<div class="tper">JAN 2024 — JAN 2026</div>
+<div class="tro">Desktop & Cloud Support Engineer</div>
+<div class="tco">SVN Systech India Pvt Ltd · Client: TCS–Tata BlueScope Steel · Chennai</div>
+<ul class="tach">
+<li>Resolved 20–40 tickets daily with 95%+ SLA compliance across high-demand enterprise environments.</li>
+<li>Automated end-to-end deployments with Jenkins, Docker, and GitHub — cutting deployment time by 40%.</li>
+<li>Designed and deployed AWS & Azure infra: EC2, S3, VPC, IAM, VNet, NSG for enterprise workloads.</li>
+<li>Built CI/CD pipelines with Jenkins, GitHub webhooks, Docker, ensuring zero-downtime delivery.</li>
+<li>Managed Active Directory: user provisioning, password resets, access rights for 200+ users.</li>
+<li>Implemented containerization strategies using Docker, pushing images to Docker Hub for web apps.</li>
+</ul>
+</div>
+<div class="tli fu">
+<div class="tld"></div>
+<div class="tper">NOV 2022 — JAN 2024</div>
+<div class="tro">Desktop Support Engineer</div>
+<div class="tco">Conjoint Solution Pvt Ltd · Client: Thinksynq Solutions</div>
+<ul class="tach">
+<li>Installed and configured Windows OS + BIOS settings to optimize enterprise performance.</li>
+<li>Provided M365 support for Outlook, Teams, and OneDrive — minimizing user downtime.</li>
+<li>Managed IP configs, printer setups, network devices, and endpoint security implementations.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+<div class="sh fu"><span class="snum">03</span><div class="sline"></div><h2 class="stitle">Featured <span>Projects</span></h2></div>
+<div class="ptabs fu">
+<button class="ptab act" onclick="fp('all',this)">All</button>
+<button class="ptab" onclick="fp('aws',this)">☁️ AWS Architecture</button>
+<button class="ptab" onclick="fp('devops',this)">⚡ DevOps CI/CD</button>
+<button class="ptab" onclick="fp('azure',this)">🔷 Azure</button>
+</div>
+
+<!-- HERO P1: AWS 3-Tier -->
+<div class="phc fu" data-cat="aws">
+<div class="phl">
+<div class="pnum" style="margin-bottom:8px;">PROJECT // 001 · FLAGSHIP</div>
+<div class="pname" style="font-size:1.15rem">AWS 3-Tier High-Availability Web Architecture</div>
+<p class="pdesc">Production 3-tier on AWS — VPC across 2 AZs. Web: ALB + Auto Scaling EC2 (Nginx). App: Private EC2 (Node.js APIs). DB: Multi-AZ RDS MySQL with automated failover. Static assets: S3 + CloudFront CDN. Custom Route 53 DNS. IAM role-based access. Full infra provisioned by Terraform IaC with S3 state backend + DynamoDB lock for team collaboration.</p>
+<div class="ahi"><div class="ast"><span class="asn">2</span><span class="asl">AZs</span></div><div class="ast"><span class="asn">99.9%</span><span class="asl">Uptime</span></div><div class="ast"><span class="asn">ASG</span><span class="asl">Auto Scale</span></div><div class="ast"><span class="asn">IaC</span><span class="asl">Terraform</span></div></div>
+<div class="ptech" style="margin-top:16px;"><span class="tb taw">VPC</span><span class="tb taw">ALB</span><span class="tb taw">EC2 ASG</span><span class="tb taw">RDS Multi-AZ</span><span class="tb taw">CloudFront</span><span class="tb taw">S3</span><span class="tb taw">Route53</span><span class="tb taw">IAM</span><span class="tb ttf">Terraform</span><span class="tb tn">Nginx</span></div>
+</div>
+<div class="phr">
+<svg viewBox="0 0 390 460" xmlns="http://www.w3.org/2000/svg" class="asvg">
+<defs><filter id="g1"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="a1" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#00d4ff" opacity=".8"/></marker></defs>
+<circle cx="195" cy="25" r="15" fill="none" stroke="#00d4ff" stroke-width="1.5" filter="url(#g1)"/>
+<text x="195" y="21" text-anchor="middle" fill="#00d4ff" font-size="11">🌐</text>
+<text x="195" y="48" text-anchor="middle" fill="#6b8fa8" font-size="7.5" font-family="JetBrains Mono">INTERNET USERS</text>
+<line x1="195" y1="40" x2="195" y2="58" stroke="#00d4ff" stroke-width="1" opacity=".5" marker-end="url(#a1)"/>
+<rect x="145" y="59" width="100" height="22" rx="5" fill="rgba(255,153,0,.1)" stroke="#ff9900" stroke-width="1"/>
+<text x="195" y="74" text-anchor="middle" fill="#ff9900" font-size="8.5" font-family="JetBrains Mono">🔗 Route 53 DNS</text>
+<line x1="195" y1="81" x2="195" y2="97" stroke="#ff9900" stroke-width="1" opacity=".5" marker-end="url(#a1)"/>
+<rect x="125" y="98" width="140" height="22" rx="5" fill="rgba(255,153,0,.1)" stroke="#ff9900" stroke-width="1"/>
+<text x="195" y="113" text-anchor="middle" fill="#ff9900" font-size="8.5" font-family="JetBrains Mono">⚡ CloudFront CDN</text>
+<line x1="195" y1="120" x2="195" y2="138" stroke="#ff9900" stroke-width="1" opacity=".5" marker-end="url(#a1)"/>
+<rect x="322" y="98" width="55" height="22" rx="4" fill="rgba(255,153,0,.08)" stroke="rgba(255,153,0,.4)" stroke-width="1"/>
+<text x="349" y="113" text-anchor="middle" fill="#ff9900" font-size="8" font-family="JetBrains Mono">🪣 S3</text>
+<line x1="265" y1="109" x2="322" y2="109" stroke="rgba(255,153,0,.28)" stroke-width="1" stroke-dasharray="3,2"/>
+<rect x="12" y="138" width="368" height="305" rx="8" fill="rgba(0,212,255,.02)" stroke="rgba(0,212,255,.17)" stroke-width="1" stroke-dasharray="6,4"/>
+<text x="25" y="151" fill="rgba(0,212,255,.32)" font-size="7.5" font-family="JetBrains Mono">VPC — 10.0.0.0/16</text>
+<rect x="19" y="158" width="353" height="76" rx="5" fill="rgba(0,255,136,.02)" stroke="rgba(0,255,136,.17)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="30" y="170" fill="rgba(0,255,136,.42)" font-size="7" font-family="JetBrains Mono">PUBLIC SUBNET — WEB TIER</text>
+<rect x="95" y="175" width="200" height="26" rx="6" fill="rgba(255,153,0,.12)" stroke="#ff9900" stroke-width="1.5" filter="url(#g1)"/>
+<text x="195" y="192" text-anchor="middle" fill="#ff9900" font-size="8.5" font-family="JetBrains Mono" font-weight="bold">⚖️ Application Load Balancer</text>
+<line x1="150" y1="201" x2="106" y2="216" stroke="#00d4ff" stroke-width="1" opacity=".5" marker-end="url(#a1)"/>
+<line x1="240" y1="201" x2="284" y2="216" stroke="#00d4ff" stroke-width="1" opacity=".5" marker-end="url(#a1)"/>
+<rect x="22" y="217" width="162" height="24" rx="5" fill="rgba(0,212,255,.08)" stroke="#00d4ff" stroke-width="1"/>
+<text x="103" y="232" text-anchor="middle" fill="#00d4ff" font-size="7.5" font-family="JetBrains Mono">EC2 Nginx · AZ-1a</text>
+<rect x="208" y="217" width="162" height="24" rx="5" fill="rgba(0,212,255,.08)" stroke="#00d4ff" stroke-width="1"/>
+<text x="289" y="232" text-anchor="middle" fill="#00d4ff" font-size="7.5" font-family="JetBrains Mono">EC2 Nginx · AZ-1b</text>
+<text x="195" y="252" text-anchor="middle" fill="rgba(0,212,255,.32)" font-size="6.5" font-family="JetBrains Mono">↕ Auto Scaling Group</text>
+<rect x="19" y="260" width="353" height="75" rx="5" fill="rgba(124,77,255,.02)" stroke="rgba(124,77,255,.17)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="30" y="272" fill="rgba(124,77,255,.42)" font-size="7" font-family="JetBrains Mono">PRIVATE SUBNET — APP TIER</text>
+<line x1="103" y1="241" x2="103" y2="279" stroke="#7c4dff" stroke-width="1" opacity=".42" marker-end="url(#a1)"/>
+<line x1="289" y1="241" x2="289" y2="279" stroke="#7c4dff" stroke-width="1" opacity=".42" marker-end="url(#a1)"/>
+<rect x="36" y="277" width="148" height="24" rx="5" fill="rgba(124,77,255,.1)" stroke="#7c4dff" stroke-width="1"/>
+<text x="110" y="292" text-anchor="middle" fill="#b39dff" font-size="7.5" font-family="JetBrains Mono">Node.js API · AZ-1a</text>
+<rect x="208" y="277" width="148" height="24" rx="5" fill="rgba(124,77,255,.1)" stroke="#7c4dff" stroke-width="1"/>
+<text x="282" y="292" text-anchor="middle" fill="#b39dff" font-size="7.5" font-family="JetBrains Mono">Node.js API · AZ-1b</text>
+<rect x="19" y="344" width="353" height="90" rx="5" fill="rgba(255,107,53,.02)" stroke="rgba(255,107,53,.17)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="30" y="356" fill="rgba(255,107,53,.42)" font-size="7" font-family="JetBrains Mono">PRIVATE SUBNET — DATABASE TIER</text>
+<line x1="110" y1="301" x2="110" y2="362" stroke="#ff6b35" stroke-width="1" opacity=".4" marker-end="url(#a1)"/>
+<line x1="282" y1="301" x2="282" y2="362" stroke="#ff6b35" stroke-width="1" opacity=".35" stroke-dasharray="4,3"/>
+<rect x="46" y="362" width="130" height="55" rx="6" fill="rgba(255,107,53,.1)" stroke="#ff6b35" stroke-width="1.5"/>
+<text x="111" y="382" text-anchor="middle" fill="#ff6b35" font-size="8" font-family="JetBrains Mono">🗄 RDS MySQL</text>
+<text x="111" y="394" text-anchor="middle" fill="rgba(255,107,53,.6)" font-size="7" font-family="JetBrains Mono">Primary · AZ-1a</text>
+<text x="111" y="406" text-anchor="middle" fill="rgba(255,107,53,.4)" font-size="6.5" font-family="JetBrains Mono">Multi-AZ Enabled</text>
+<rect x="212" y="362" width="130" height="55" rx="6" fill="rgba(255,107,53,.05)" stroke="rgba(255,107,53,.32)" stroke-width="1" stroke-dasharray="3,2"/>
+<text x="277" y="382" text-anchor="middle" fill="rgba(255,107,53,.55)" font-size="8" font-family="JetBrains Mono">🗄 RDS Standby</text>
+<text x="277" y="394" text-anchor="middle" fill="rgba(255,107,53,.4)" font-size="7" font-family="JetBrains Mono">Replica · AZ-1b</text>
+<line x1="176" y1="389" x2="212" y2="389" stroke="rgba(255,107,53,.5)" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#a1)"/>
+<circle r="3.5" fill="#00d4ff" filter="url(#g1)"><animateMotion dur="2s" repeatCount="indefinite" path="M195,40 L195,59 L195,98 L150,175 L103,217"/></circle>
+<circle r="3" fill="#00ff88" filter="url(#g1)"><animateMotion dur="2.4s" repeatCount="indefinite" begin=".8s" path="M195,40 L195,59 L195,98 L240,175 L289,217"/></circle>
+<circle r="2.5" fill="#7c4dff"><animateMotion dur="3s" repeatCount="indefinite" begin="1.2s" path="M103,241 L103,277 L110,301 L110,362"/></circle>
+<circle r="2.5" fill="#ff6b35"><animateMotion dur="3.5s" repeatCount="indefinite" begin=".4s" path="M289,241 L289,277 L282,301 L282,362"/></circle>
+</svg>
+</div>
+</div>
+
+<!-- HERO P2: DevSecOps CI/CD -->
+<div class="phc fu" data-cat="devops" style="margin-top:22px;">
+<div class="phl">
+<div class="pnum" style="margin-bottom:8px;">PROJECT // 002 · DEVOPS</div>
+<div class="pname" style="font-size:1.15rem">DevSecOps CI/CD Pipeline — GitHub to AWS EKS</div>
+<p class="pdesc">End-to-end DevSecOps pipeline: GitHub webhook → Jenkins trigger → Maven build → SonarQube SAST analysis → Docker image build → Trivy vulnerability scan → Push to AWS ECR → Terraform provisions EKS cluster → Helm chart rolling deployment → Prometheus + Grafana dashboards + CloudWatch SNS alert routing.</p>
+<div class="ahi"><div class="ast"><span class="asn">0</span><span class="asl">Downtime</span></div><div class="ast"><span class="asn">Trivy</span><span class="asl">Security</span></div><div class="ast"><span class="asn">EKS</span><span class="asl">Kubernetes</span></div><div class="ast"><span class="asn">Helm</span><span class="asl">Package</span></div></div>
+<div class="ptech" style="margin-top:16px;"><span class="tb tj">Jenkins</span><span class="tb tdk">Docker</span><span class="tb tk8">EKS</span><span class="tb tk8">Helm</span><span class="tb taw">ECR</span><span class="tb ttf">Terraform</span><span class="tb ttf">SonarQube</span><span class="tb tn">Prometheus</span><span class="tb tn">Grafana</span><span class="tb taw">SNS</span></div>
+</div>
+<div class="phr">
+<svg viewBox="0 0 370 310" xmlns="http://www.w3.org/2000/svg" class="asvg" style="max-height:320px;">
+<defs><filter id="g2"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="a2" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="#00d4ff" opacity=".9"/></marker><marker id="a3" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="#00ff88" opacity=".9"/></marker></defs>
+<text x="185" y="18" text-anchor="middle" fill="rgba(0,212,255,.25)" font-size="7" font-family="JetBrains Mono">DevSecOps Pipeline — Source to Production EKS</text>
+<rect x="4" y="55" width="50" height="52" rx="6" fill="rgba(0,212,255,.08)" stroke="#00d4ff" stroke-width="1.2"/>
+<text x="29" y="77" text-anchor="middle" font-size="15">👨‍💻</text>
+<text x="29" y="90" text-anchor="middle" fill="#00d4ff" font-size="6.5" font-family="JetBrains Mono">GitHub</text>
+<text x="29" y="100" text-anchor="middle" fill="#6b8fa8" font-size="6" font-family="JetBrains Mono">Push</text>
+<line x1="54" y1="81" x2="66" y2="81" stroke="#00d4ff" stroke-width="1.2" marker-end="url(#a2)"/>
+<text x="60" y="77" text-anchor="middle" fill="#ff9900" font-size="9">⚡</text>
+<rect x="67" y="55" width="50" height="52" rx="6" fill="rgba(209,59,47,.1)" stroke="#d13b2f" stroke-width="1.2"/>
+<text x="92" y="77" text-anchor="middle" font-size="15">🔧</text>
+<text x="92" y="90" text-anchor="middle" fill="#ff7b6b" font-size="6.5" font-family="JetBrains Mono">Jenkins</text>
+<text x="92" y="100" text-anchor="middle" fill="#6b8fa8" font-size="6" font-family="JetBrains Mono">Build</text>
+<line x1="117" y1="81" x2="129" y2="81" stroke="#00d4ff" stroke-width="1.2" marker-end="url(#a2)"/>
+<rect x="130" y="55" width="50" height="52" rx="6" fill="rgba(0,255,136,.07)" stroke="#00ff88" stroke-width="1.2"/>
+<text x="155" y="77" text-anchor="middle" font-size="15">🔍</text>
+<text x="155" y="90" text-anchor="middle" fill="#00ff88" font-size="6.5" font-family="JetBrains Mono">Sonar</text>
+<text x="155" y="100" text-anchor="middle" fill="#6b8fa8" font-size="6" font-family="JetBrains Mono">SAST</text>
+<line x1="180" y1="81" x2="192" y2="81" stroke="#00d4ff" stroke-width="1.2" marker-end="url(#a2)"/>
+<rect x="193" y="46" width="50" height="70" rx="6" fill="rgba(36,150,237,.1)" stroke="#2496ed" stroke-width="1.2"/>
+<text x="218" y="71" text-anchor="middle" font-size="13">🐳</text>
+<text x="218" y="84" text-anchor="middle" fill="#2496ed" font-size="6.5" font-family="JetBrains Mono">Docker</text>
+<text x="218" y="94" text-anchor="middle" fill="#6b8fa8" font-size="6" font-family="JetBrains Mono">Build+Tag</text>
+<rect x="196" y="103" width="44" height="10" rx="3" fill="rgba(255,107,53,.15)" stroke="#ff6b35" stroke-width=".8"/>
+<text x="218" y="111" text-anchor="middle" fill="#ff6b35" font-size="6" font-family="JetBrains Mono">🛡 Trivy Scan</text>
+<line x1="243" y1="81" x2="255" y2="81" stroke="#00d4ff" stroke-width="1.2" marker-end="url(#a2)"/>
+<rect x="256" y="55" width="50" height="52" rx="6" fill="rgba(255,153,0,.08)" stroke="#ff9900" stroke-width="1.2"/>
+<text x="281" y="77" text-anchor="middle" font-size="15">📦</text>
+<text x="281" y="90" text-anchor="middle" fill="#ff9900" font-size="6.5" font-family="JetBrains Mono">AWS ECR</text>
+<text x="281" y="100" text-anchor="middle" fill="#6b8fa8" font-size="6" font-family="JetBrains Mono">Registry</text>
+<line x1="306" y1="81" x2="318" y2="81" stroke="#00ff88" stroke-width="1.2" marker-end="url(#a3)"/>
+<rect x="319" y="46" width="50" height="70" rx="6" fill="rgba(50,108,229,.1)" stroke="#326ce5" stroke-width="1.5" filter="url(#g2)"/>
+<text x="344" y="71" text-anchor="middle" font-size="13">⎈</text>
+<text x="344" y="84" text-anchor="middle" fill="#7aabff" font-size="6.5" font-family="JetBrains Mono">AWS EKS</text>
+<text x="344" y="94" text-anchor="middle" fill="#6b8fa8" font-size="6" font-family="JetBrains Mono">Kubernetes</text>
+<rect x="322" y="103" width="44" height="10" rx="3" fill="rgba(50,108,229,.15)" stroke="#326ce5" stroke-width=".8"/>
+<text x="344" y="111" text-anchor="middle" fill="#7aabff" font-size="6" font-family="JetBrains Mono">⛵ Helm</text>
+<!-- Terraform -->
+<rect x="126" y="148" width="112" height="32" rx="6" fill="rgba(124,77,255,.08)" stroke="#7c4dff" stroke-width="1"/>
+<text x="182" y="166" text-anchor="middle" fill="#b39dff" font-size="7" font-family="JetBrains Mono">⚙️ Terraform IaC</text>
+<text x="182" y="174" text-anchor="middle" fill="#6b8fa8" font-size="5.5" font-family="JetBrains Mono">Provision EKS Cluster</text>
+<line x1="218" y1="116" x2="218" y2="140" stroke="rgba(124,77,255,.28)" stroke-width="1" stroke-dasharray="3,2"/>
+<line x1="218" y1="140" x2="238" y2="148" stroke="rgba(124,77,255,.28)" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#a2)"/>
+<!-- Monitoring -->
+<rect x="55" y="205" width="258" height="46" rx="6" fill="rgba(255,107,53,.04)" stroke="rgba(255,107,53,.24)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="110" y="224" fill="#ff6b35" font-size="7.5" font-family="JetBrains Mono">📊 Prometheus + Grafana Dashboards</text>
+<text x="88" y="238" fill="rgba(255,107,53,.58)" font-size="6.5" font-family="JetBrains Mono">CloudWatch Metrics · SNS Alert Routing</text>
+<line x1="218" y1="116" x2="184" y2="205" stroke="rgba(255,107,53,.28)" stroke-width="1" stroke-dasharray="3,2"/>
+<line x1="344" y1="116" x2="313" y2="205" stroke="rgba(255,107,53,.28)" stroke-width="1" stroke-dasharray="3,2"/>
+<!-- Feedback loop -->
+<path d="M344,46 C344,22 155,22 155,55" stroke="rgba(0,212,255,.12)" stroke-width="1.2" fill="none" stroke-dasharray="4,4"/>
+<text x="248" y="20" text-anchor="middle" fill="rgba(0,212,255,.18)" font-size="6" font-family="JetBrains Mono">feedback / rollback</text>
+<!-- Animated packets -->
+<circle r="4" fill="#00d4ff" filter="url(#g2)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M29,81 L67,81 L117,81 L130,81 L180,81 L193,81 L243,81 L256,81 L306,81 L319,81"/></circle>
+<circle r="3" fill="#00ff88" filter="url(#g2)"><animateMotion dur="2.8s" repeatCount="indefinite" begin="1.4s" path="M29,81 L67,81 L117,81 L130,81 L180,81 L193,81 L243,81 L256,81 L306,81 L319,81"/></circle>
+</svg>
+</div>
+</div>
+
+<!-- Standard Cards -->
+<div class="pg" style="margin-top:22px;">
+<div class="pc fu" data-cat="devops"><div class="pct"><div class="pnum">PROJECT // 003</div><span class="pbg db">DevOps CI/CD</span></div><div class="pname">AccuFin Services — Zero Downtime CI/CD</div><p class="pdesc">Automated CI/CD for AccuFin website on AWS EC2. GitHub → Jenkins webhook triggers Groovy Pipeline: Checkout → Build → Docker Build+Push → Nginx rolling deploy. Zero-downtime on every push with health-check rollback.</p><div class="ptech"><span class="tb taw">AWS EC2</span><span class="tb tj">Jenkins</span><span class="tb tdk">Docker</span><span class="tb tn">Nginx</span><span class="tb tdk">DockerHub</span></div></div>
+<div class="pc fu" data-cat="aws"><div class="pct"><div class="pnum">PROJECT // 004</div><span class="pbg ab">IaC · AWS</span></div><div class="pname">Terraform Multi-Environment AWS Provisioning</div><p class="pdesc">Modular Terraform for Dev, Staging, and Production — VPC, EC2, RDS, S3, IAM, ASG, CloudFront. S3 remote backend + DynamoDB locking. Workspaces for environment isolation. Auto-applied via Jenkins pipeline.</p><div class="ptech"><span class="tb ttf">Terraform</span><span class="tb taw">VPC</span><span class="tb taw">EC2</span><span class="tb taw">RDS</span><span class="tb taw">S3 Backend</span><span class="tb taw">IAM</span></div></div>
+<div class="pc fu" data-cat="devops"><div class="pct"><div class="pnum">PROJECT // 005</div><span class="pbg kb">Kubernetes</span></div><div class="pname">Microservices on K8s — Helm, HPA & Ingress</div><p class="pdesc">Containerized multi-service app (frontend, backend API, worker) on Kubernetes with Helm charts, HPA, Ingress Controller, PersistentVolumes, ConfigMaps, Secrets. Rolling update strategy with readiness probes.</p><div class="ptech"><span class="tb tdk">Docker</span><span class="tb tk8">Kubernetes</span><span class="tb tk8">Helm</span><span class="tb tk8">HPA</span><span class="tb tn">Ingress</span></div></div>
+<div class="pc fu" data-cat="azure"><div class="pct"><div class="pnum">PROJECT // 006</div><span class="pbg zb">Azure</span></div><div class="pname">Azure VNet Infrastructure & DR Setup</div><p class="pdesc">Multi-tier Azure VNet with NSG firewall rules and subnet isolation. Linux VMs with SSH key auth, managed disk snapshot backups for DR, network segmentation. Azure DevOps pipeline for automated VM provisioning.</p><div class="ptech"><span class="tb taz">Azure VNet</span><span class="tb taz">NSG</span><span class="tb taz">Linux VM</span><span class="tb taz">AKS</span><span class="tb taz">Azure DevOps</span></div></div>
+<div class="pc fu" data-cat="devops"><div class="pct"><div class="pnum">PROJECT // 007</div><span class="pbg db">Monitoring</span></div><div class="pname">Prometheus + Grafana Observability on AWS</div><p class="pdesc">Full observability on AWS EC2 — Prometheus scraping Node Exporter and app exporters, 15+ Grafana dashboard panels. CloudWatch alarms → SNS email/SMS. PagerDuty integration for on-call alert routing.</p><div class="ptech"><span class="tb tn">Prometheus</span><span class="tb tn">Grafana</span><span class="tb taw">CloudWatch</span><span class="tb taw">SNS</span><span class="tb taw">EC2</span></div></div>
+<div class="pc fu" data-cat="aws"><div class="pct"><div class="pnum">PROJECT // 008</div><span class="pbg ab">AWS</span></div><div class="pname">AWS Static Website — S3 + CloudFront + Route 53</div><p class="pdesc">Static site on S3 served globally via CloudFront (HTTPS, ACM cert), custom Route 53 domain. OAI for secure S3 access, cache behaviors, and CloudWatch alarms for 5xx error rate monitoring.</p><div class="ptech"><span class="tb taw">S3</span><span class="tb taw">CloudFront</span><span class="tb taw">Route 53</span><span class="tb taw">ACM</span><span class="tb taw">OAI</span></div></div>
+</div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+<div class="sh fu"><span class="snum">04</span><div class="sline"></div><h2 class="stitle">Get In <span>Touch</span></h2></div>
+<div class="cg fu">
+<div class="ci">
+<a href="tel:+917502908975" class="citem"><span class="cicn">📱</span><div><div class="clbl">PHONE</div><div class="cval">+91 7502908975</div></div></a>
+<a href="mailto:rganeshbemech007@gmail.com" class="citem"><span class="cicn">✉️</span><div><div class="clbl">EMAIL</div><div class="cval">rganeshbemecho07@gmail.com</div></div></a>
+<a href="https://linkedin.com/in/ganesamoorthi-r-99b880223" target="_blank" class="citem"><span class="cicn">💼</span><div><div class="clbl">LINKEDIN</div><div class="cval">ganesamoorthi-r-99b880223</div></div></a>
+<div class="citem"><span class="cicn">📍</span><div><div class="clbl">LOCATION</div><div class="cval">Chennai, Tamil Nadu, India</div></div></div>
+</div>
+<div class="tc2">
+<div class="tbar"><div class="tdot r"></div><div class="tdot y"></div><div class="tdot g"></div><span class="ttitle">ganesh@devops-engineer ~ bash</span></div>
+<div class="tbody">
+<div class="tline"><span class="tprompt">$</span><span class="tcmd" id="t1"></span></div>
+<div class="tout" id="t2" style="opacity:0"></div>
+<div class="tline" style="opacity:0" id="t3"><span class="tprompt">$</span><span class="tcmd"></span></div>
+<div class="tout" id="t4" style="opacity:0"></div>
+<div class="tline" style="opacity:0" id="t5"><span class="tprompt">$</span><span class="tcmd"></span></div>
+<div class="tout" id="t6" style="opacity:0"></div>
+<div class="tline" style="opacity:0" id="t7"><span class="tprompt">$</span><span class="tcmd"></span></div>
+<div class="tsuc" id="t8" style="opacity:0;padding-left:16px;"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="resume">
+<div class="sh fu">
+<span class="snum">04</span>
+<div class="sline"></div>
+<h2 class="stitle">My <span>Resume</span></h2>
+</div>
+
+<div style="text-align:center;margin-top:40px;">
+
+<p style="color:var(--td);font-size:1rem;margin-bottom:25px;">
+Download my latest resume to learn more about my DevOps experience, AWS projects, and technical skills.
+</p>
+
+<a href="Ganesamoorthi-resume.pdf" download class="resume-btn">
+⬇ Download Resume
+</a>
+
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+<div class="ft">© 2025 <span>Ganesamoorthi R</span> · Built with ⚡ DevOps & Cloud Automation</div>
+<div class="sl3">
+<a href="mailto:rganeshbemech007@gmail.com" class="sl4">✉️</a>
+<a href="https://linkedin.com/in/ganesamoorthi-r-99b880223" class="sl4" target="_blank">💼</a>
+<a href="https://ganesamoorthir.github.io/Ganesh-Portfolio/" class="sl4" target="_blank">🌐</a>
+</div>
+</footer>
+
+<!-- CHATBOT -->
+<button id="cbot-btn" onclick="tc()" title="Chat with GaneshBot">🤖</button>
+<div id="cbot-win">
+<div class="chdr">
+<div class="cav">🤖</div>
+<div><div class="cnam">GaneshBot</div><div class="cst">● Online · Ask me anything!</div></div>
+<button class="ccl" onclick="tc()">✕</button>
+</div>
+<div class="cmsg" id="cmsg">
+<div class="msg bot"><div class="mbb">👋 Hi! I'm <strong>GaneshBot</strong>. Ask me about Ganesh's skills, projects, experience, or how to hire him!</div></div>
+</div>
+<div class="cqk">
+<button class="qb" onclick="qa('skills')">🛠 Skills</button>
+<button class="qb" onclick="qa('experience')">💼 Experience</button>
+<button class="qb" onclick="qa('projects')">🚀 Projects</button>
+<button class="qb" onclick="qa('contact')">📞 Contact</button>
+<button class="qb" onclick="qa('hire')">🤝 Hire?</button>
+<button class="qb" onclick="qa('certs')">🏆 Certs</button>
+</div>
+<div class="cinr">
+<input id="cinput" type="text" placeholder="Ask something..." onkeydown="if(event.key==='Enter')sc()">
+<button id="csend" onclick="sc()">➤</button>
+</div>
+</div>
+
+<script>
+// CURSOR
+const cur=document.getElementById('cursor'),cd=document.getElementById('cursor-dot');
+document.addEventListener('mousemove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';cd.style.left=e.clientX+'px';cd.style.top=e.clientY+'px';});
+document.querySelectorAll('a,button,.pc,.skc,.phc').forEach(el=>{el.addEventListener('mouseenter',()=>cur.classList.add('hov'));el.addEventListener('mouseleave',()=>cur.classList.remove('hov'));});
+
+// THREE.JS BG
+const cv=document.getElementById('bg-canvas');
+const rdr=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+rdr.setPixelRatio(Math.min(window.devicePixelRatio,2));
+rdr.setSize(window.innerWidth,window.innerHeight);
+rdr.setClearColor(0,0);
+const sc2=new THREE.Scene(),cam=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,.1,1000);
+cam.position.z=30;
+const pc2=700,pp=new Float32Array(pc2*3),pc3=new Float32Array(pc2*3);
+for(let i=0;i<pc2;i++){pp[i*3]=(Math.random()-.5)*120;pp[i*3+1]=(Math.random()-.5)*120;pp[i*3+2]=(Math.random()-.5)*60;const c=Math.random()<.4?new THREE.Color(0x00d4ff):Math.random()<.5?new THREE.Color(0x00ff88):new THREE.Color(0xff6b35);pc3[i*3]=c.r;pc3[i*3+1]=c.g;pc3[i*3+2]=c.b;}
+const geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.BufferAttribute(pp,3));
+geo.setAttribute('color',new THREE.BufferAttribute(pc3,3));
+const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:.27,vertexColors:true,transparent:true,opacity:.52}));
+sc2.add(pts);
+const np=[[-20,10,-15],[20,-8,-20],[-15,-12,-10],[25,15,-25],[0,-20,-15],[-25,5,-20],[15,20,-10]];
+const nds=np.map((p,i)=>{const w=new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1,0)),new THREE.LineBasicMaterial({color:i%3===0?0x00d4ff:i%3===1?0x00ff88:0xff6b35,transparent:true,opacity:.2}));w.position.set(...p);w.userData={s:.003+Math.random()*.005,o:Math.random()*Math.PI*2};sc2.add(w);return w;});
+let mx={x:0,y:0};
+document.addEventListener('mousemove',e=>{mx.x=(e.clientX/window.innerWidth-.5)*2;mx.y=-(e.clientY/window.innerHeight-.5)*2;});
+let tt=0;
+(function an(){requestAnimationFrame(an);tt+=.005;pts.rotation.y=tt*.05;pts.rotation.x=tt*.02;nds.forEach(n=>{n.rotation.x+=n.userData.s;n.rotation.y+=n.userData.s*.8;n.position.y+=Math.sin(tt+n.userData.o)*.02;});cam.position.x+=(mx.x*5-cam.position.x)*.03;cam.position.y+=(mx.y*3-cam.position.y)*.03;cam.lookAt(sc2.position);rdr.render(sc2,cam);})();
+window.addEventListener('resize',()=>{cam.aspect=window.innerWidth/window.innerHeight;cam.updateProjectionMatrix();rdr.setSize(window.innerWidth,window.innerHeight);});
+
+// TYPING
+const phs=['Architecting 3-Tier AWS Infrastructure','Automating CI/CD · Jenkins + Docker + K8s','Scanning Security with Trivy & SonarQube','Provisioning IaC via Terraform','Orchestrating Containers on AWS EKS','Monitoring with Prometheus & Grafana','95%+ SLA in Enterprise Environments'];
+let pi=0,ci=0,dl=false;
+const tp=document.getElementById('typed');
+function tl(){const cur=phs[pi];tp.textContent=dl?cur.slice(0,ci--):cur.slice(0,ci++);if(!dl&&ci>cur.length){dl=true;setTimeout(tl,1800);return;}if(dl&&ci<0){dl=false;pi=(pi+1)%phs.length;}setTimeout(tl,dl?38:68);}
+tl();
+
+// COUNTERS
+document.querySelectorAll('[data-target]').forEach(el=>{new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){const tg=+el.dataset.target;let c=0;const iv=setInterval(()=>{c=Math.min(c+tg/60,tg);el.textContent=Math.floor(c)+(tg===3||tg===8?'+':'%');if(c>=tg)clearInterval(iv);},25);}});},{threshold:.5}).observe(el);});
+
+// SCROLL REVEAL
+document.querySelectorAll('.fu').forEach((el,i)=>{el.style.transitionDelay=`${(i%4)*.1}s`;new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');}});},{threshold:.08,rootMargin:'0px 0px -40px 0px'}).observe(el);});
+
+// TERMINAL
+function tel(el,text,delay,cb){let i=0;el.textContent='';setTimeout(()=>{const iv=setInterval(()=>{el.textContent+=text[i++];if(i>=text.length){clearInterval(iv);if(cb)cb();}},38);},delay);}
+new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){
+const t1=document.querySelector('#t1'),t2=document.getElementById('t2'),t3=document.getElementById('t3'),t4=document.getElementById('t4'),t5=document.getElementById('t5'),t6=document.getElementById('t6'),t7=document.getElementById('t7'),t8=document.getElementById('t8');
+tel(t1,' whoami',0,()=>{t2.style.opacity='1';t2.innerHTML='→ <span style="color:#00d4ff">Ganesamoorthi R</span> | AWS SAA Certified DevOps Engineer · Chennai';setTimeout(()=>{t3.style.opacity='1';tel(t3.querySelector('span'),' kubectl get nodes',200,()=>{t4.style.opacity='1';t4.innerHTML='→ <span style="color:#00ff88">✓</span> 3/3 nodes Ready — aws-eks-prod cluster running';setTimeout(()=>{t5.style.opacity='1';tel(t5.querySelector('span'),' terraform apply --auto-approve',200,()=>{t6.style.opacity='1';t6.innerHTML='→ Apply complete: <span style="color:#00ff88">+12 added</span>, 0 changed, 0 destroyed';setTimeout(()=>{t7.style.opacity='1';tel(t7.querySelector('span'),' docker ps',200,()=>{t8.style.opacity='1';t8.innerHTML='→ <span style="color:#00ff88">●</span> nginx · jenkins · app:v3.2.0 · prometheus — <span style="color:#ff9900">ALL RUNNING</span>';});},1100);});},1100);});},1100);});
+e.target._done=true;}});},{threshold:.3}).observe(document.querySelector('.tc2'));
+
+// PROJECT FILTER
+function fp(cat,btn){document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('act'));btn.classList.add('act');document.querySelectorAll('.pc,.phc').forEach(c=>{c.style.display=(cat==='all'||c.dataset.cat===cat)?'':'none';});}
+
+// CHATBOT
+const bdb={
+skills:`🛠 <strong>Core Skills:</strong><br>• <span style="color:#ff9900">AWS:</span> EC2,S3,VPC,IAM,ALB,ASG,RDS,EKS,CloudFront,Route53,ECR,CloudWatch<br>• <span style="color:#0078d4">Azure:</span> VNet,NSG,VM,AKS,ACR,Azure DevOps<br>• <span style="color:#00ff88">DevOps:</span> Jenkins,Docker,K8s,Terraform,Ansible,Helm,Git<br>• <span style="color:#ff6b35">Security:</span> Trivy,SonarQube,DevSecOps<br>• <span style="color:#7c4dff">Monitor:</span> Prometheus,Grafana,CloudWatch`,
+experience:`💼 <strong>Experience:</strong><br><br>🔹 <strong>Desktop & Cloud Support Engineer</strong><br>Jan 2024–Jan 2026 · SVN Systech (TCS-Tata BlueScope)<br>→ 95% SLA · CI/CD · AWS & Azure infra<br><br>🔹 <strong>Desktop Support Engineer</strong><br>Nov 2022–Jan 2024 · Conjoint Solution (Thinksynq)<br>→ M365 · Network · IT infra`,
+projects:`🚀 <strong>Key Projects (8):</strong><br>1️⃣ AWS 3-Tier HA Architecture<br>2️⃣ DevSecOps CI/CD → EKS<br>3️⃣ AccuFin Zero-Downtime CI/CD<br>4️⃣ Terraform Multi-Env Provisioning<br>5️⃣ K8s Microservices + Helm + HPA<br>6️⃣ Azure VNet + DR Setup<br>7️⃣ Prometheus + Grafana Stack<br>8️⃣ AWS S3+CloudFront Website`,
+contact:`📞 <strong>Contact:</strong><br>📱 +91 7502908975<br>✉️ rganeshbemecho07@gmail.com<br>💼 linkedin.com/in/ganesamoorthi-r-99b880223<br>📍 Chennai, Tamil Nadu, India`,
+hire:`🤝 <strong>Hiring Ganesh?</strong><br><br>✅ 3+ yrs enterprise IT experience<br>✅ AWS SAA Certified<br>✅ IITR Cloud & DevOps Certified<br>✅ Hands-on: AWS, Azure, Jenkins, Docker, K8s, Terraform<br><br>📧 rganeshbemecho07@gmail.com<br>📱 +91 7502908975`,
+certs:`🏆 <strong>Certifications:</strong><br><br>🥇 <span style="color:#ff9900">AWS Certified Solutions Architect – Associate</span><br>Amazon Web Services<br><br>🎖 <span style="color:#00d4ff">Executive PG · Cloud Computing & DevOps</span><br>IIT Roorkee (2025-2026)`,
+};
+let fbi=0;
+const fbs=[`Ask about: <strong>skills</strong>, <strong>projects</strong>, <strong>experience</strong>, or <strong>hire</strong>! 🚀`,`Try: "What AWS skills?" or "Tell me about CI/CD projects" 😊`,`I'm GaneshBot! Ask anything about Ganesh's DevOps career 🤖`];
+function tc(){document.getElementById('cbot-win').classList.toggle('open');}
+function qa(k){am(k.charAt(0).toUpperCase()+k.slice(1)+'?','user');st();setTimeout(()=>{rt();am(bdb[k],'bot');},900);}
+function sc(){const inp=document.getElementById('cinput');const tx=inp.value.trim();if(!tx)return;am(tx,'user');inp.value='';st();setTimeout(()=>{rt();const l=tx.toLowerCase();let r=null;if(['hi','hello','hey','hii'].some(g=>l.includes(g)))r=`👋 Hello! I'm <strong>GaneshBot</strong>. Ask me about Ganesh's profile!`;
+else if(l.includes('skill')||l.includes('tech'))r=bdb.skills;
+else if(l.includes('exp')||l.includes('work')||l.includes('job'))r=bdb.experience;
+else if(l.includes('proj')||l.includes('built')||l.includes('ci'))r=bdb.projects;
+else if(l.includes('contact')||l.includes('email')||l.includes('phone'))r=bdb.contact;
+else if(l.includes('hire')||l.includes('avail'))r=bdb.hire;
+else if(l.includes('cert'))r=bdb.certs;
+else if(l.includes('docker'))r=`🐳 Ganesh is proficient with Docker — Dockerfiles, Compose, DockerHub/ECR, used in 5+ projects!`;
+else if(l.includes('kubernetes')||l.includes('k8s'))r=`⎈ Ganesh uses K8s/EKS with Helm, HPA, Ingress, PV, ConfigMaps for production workloads.`;
+else if(l.includes('terraform'))r=`⚙️ Terraform IaC across AWS & Azure — modular configs, workspaces, S3 remote state, CI/CD integration.`;
+else if(l.includes('jenkins'))r=`🔧 Jenkins Groovy pipelines, webhook triggers, multi-stage CI/CD with build/test/scan/deploy stages.`;
+else if(l.includes('location')||l.includes('city'))r=`📍 Based in <strong>Chennai, Tamil Nadu, India</strong>. Open to remote or on-site.`;
+else if(l.includes('educat')||l.includes('degree'))r=`🎓 B.E. Mechanical Engg — Mahendra Institute (2016-2020)<br>📚 PG Cloud & DevOps — IIT Roorkee (2025-2026)`;
+else if(l.includes('thank'))r=`You're welcome! 😊 Feel free to ask more!`;
+else{r=fbs[fbi%fbs.length];fbi++;}
+am(r,'bot');},1000);}
+function am(t,role){const m=document.getElementById('cmsg');const d=document.createElement('div');d.className=`msg ${role}`;d.innerHTML=`<div class="mbb">${t}</div>`;m.appendChild(d);m.scrollTop=m.scrollHeight;}
+function st(){const m=document.getElementById('cmsg');const d=document.createElement('div');d.className='msg bot';d.id='tb';d.innerHTML=`<div class="mbb" style="padding:8px 13px"><div class="ti"><span></span><span></span><span></span></div></div>`;m.appendChild(d);m.scrollTop=m.scrollHeight;}
+function rt(){const t=document.getElementById('tb');if(t)t.remove();}
+document.getElementById('cinput').addEventListener('keydown',e=>{if(e.key==='Enter')sc();});
+
+// NAV HIGHLIGHT
+window.addEventListener('scroll',()=>{let c='';document.querySelectorAll('section[id],.pls').forEach(s=>{if(window.scrollY>=s.offsetTop-160)c=s.id;});document.querySelectorAll('nav ul li a').forEach(a=>{a.style.color=a.getAttribute('href')==='#'+c?'var(--nb)':'';});});
+</script>
+</body>
+</html>
